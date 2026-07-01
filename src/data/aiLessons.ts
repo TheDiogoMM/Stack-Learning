@@ -1,4 +1,4 @@
-import type { Lesson, Pillar } from './lessons';
+import type { Lesson, Pillar, YoutubeVideo } from './lessons';
 
 interface Seed { title: string; difficulty: Lesson['difficulty']; time: number; }
 
@@ -567,6 +567,43 @@ Com os fundamentos completos, o próximo pilar — **Integração** — traz as 
 `,
 };
 
+// ─── Vídeos PT-BR: pilar Fundamentos ─────────────────────────────────────────
+// IDs verificados via busca. Duração estimada (±5 min).
+
+const FUNDAMENTOS_VIDEOS: Record<string, YoutubeVideo[]> = {
+  'ai-fundamentos-o-que-e-um-llm': [
+    { title: 'LLM: A tecnologia por trás da IA textual', youtubeId: 'dqTZCknuctk', creator: 'Curso em Vídeo', duration: 20 },
+    { title: 'LLMs e o ciclo de vida de IA generativa', youtubeId: 'DwTV5uNENqo', creator: 'AWS Cloud Drops', duration: 22 },
+  ],
+  'ai-fundamentos-a-arquitetura-transformer': [
+    { title: 'Aprendizado Profundo — Atenção e Redes Transformers', youtubeId: 'g5evnjgqL0I', creator: 'Marcos Quiles (Univesp)', duration: 38 },
+    { title: 'Arquitetura Transformer — Overview', youtubeId: 'Z12JPK4Sa24', creator: 'Canal PT-BR', duration: 20 },
+  ],
+  'ai-fundamentos-tokenizacao': [
+    { title: 'Tokens: A Base da Linguagem para a IA', youtubeId: 'JfJJIrOhWwQ', creator: 'Curso em Vídeo', duration: 18 },
+    { title: 'Tokenização em IA Generativa', youtubeId: 'pKYvNGGIuqc', creator: 'Canal PT-BR', duration: 14 },
+  ],
+  'ai-fundamentos-embeddings-e-espaco-vetorial': [
+    { title: 'Embeddings e Vector Search para IA Generativa', youtubeId: 'ygRurMXa5uw', creator: 'Samuel Matioli', duration: 33 },
+    { title: 'O que são embeddings e vetores', youtubeId: 'nbaGpzxr2yk', creator: 'Canal PT-BR', duration: 15 },
+  ],
+  'ai-fundamentos-mecanismo-de-attention': [
+    { title: 'Self-Attention e o Modelo Transformer', youtubeId: '9pEUkg_VHqg', creator: 'Leonardo Ribeiro', duration: 28 },
+    { title: 'Mecanismo de Atenção do Transformer', youtubeId: 'OWJ_e8zlOW0', creator: 'Canal PT-BR', duration: 22 },
+  ],
+  'ai-fundamentos-context-window-e-limites': [
+    { title: 'O que é Context Window (Janela de Contexto)', youtubeId: 'ljmk1wsVYkE', creator: 'Canal PT-BR', duration: 12 },
+  ],
+  'ai-fundamentos-introducao-a-fine-tuning': [
+    { title: 'Fine-Tuning de LLMs com LoRA na prática', youtubeId: 'RGfNf9QrJ8E', creator: 'Data Way', duration: 32 },
+    { title: 'Fine-Tuning de LLMs — IA Especialista em Direito', youtubeId: '-zwHWi80DJk', creator: 'Canal PT-BR', duration: 38 },
+  ],
+  'ai-fundamentos-casos-de-uso-de-llms': [
+    { title: 'Aplicações práticas de LLMs', youtubeId: 'Y9pzME5UYRU', creator: 'Canal PT-BR', duration: 20 },
+    { title: 'O que é LLM? Quais são suas aplicações?', youtubeId: 'RZQ37gUUl-0', creator: 'Canal PT-BR', duration: 18 },
+  ],
+};
+
 // ─── Build ────────────────────────────────────────────────────────────────────
 
 function buildPillar(pillar: Pillar, seeds: Seed[], startOrder: number): Lesson[] {
@@ -585,7 +622,7 @@ function buildPillar(pillar: Pillar, seeds: Seed[], startOrder: number): Lesson[
       estimatedTime: s.time,
       order: startOrder + i,
       tags: ['ia', slug(pillar)],
-      youtubeVideos: [],
+      youtubeVideos: FUNDAMENTOS_VIDEOS[id] ?? [],
       content: richContent ?? `# ${s.title}\n\n> Pilar **${pillar}** · aula ${i + 1} de ${seeds.length}\n\nConteúdo desta aula em produção. Esta trilha entrega a estrutura completa de ${pillar}; o material textual detalhado será publicado em fase posterior.\n\n## O que você vai aprender\n\n- Conceitos centrais de **${s.title}**\n- Como isso se conecta ao restante do pilar ${pillar}\n- Aplicação prática no contexto de engenharia de IA\n`,
       nextLesson: next ? { id: `ai-${slug(pillar)}-${slug(next.title)}`, title: next.title } : undefined,
     } satisfies Lesson;
