@@ -58,8 +58,10 @@ as trilhas novas geradas). Filtragem por trilha: `PILLARS.filter(p => p.track ==
 
 Cada trilha nova ganha `src/data/<trackId>Lessons.ts` no mesmo formato de
 `aiLessons.ts` (seeds de título/dificuldade/tempo por pilar + conteúdo real em
-markdown por lesson id), exportando um array de `Lesson[]` mesclado dentro do
-array `lessons` em `lessons.ts` (mesmo padrão do merge de `aiLessons`).
+markdown por lesson id), exportando um array de `Lesson[]` mesclado na linha
+`export const allLessons: Lesson[] = [...lessons, ...aiLessons, ...]` em
+`lessons.ts` (mesmo padrão do merge de `aiLessons`) — **não** dentro do array
+`lessons`, que continua exclusivo da trilha `stack`.
 
 ### Quizzes
 

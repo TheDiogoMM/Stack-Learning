@@ -17,13 +17,14 @@ diagnóstico de 12 perguntas é exclusivo da trilha IA e nunca é gerado aqui.
 - **Texto colado ou arquivo local**: ler diretamente com `Read`.
 - **Link**: extrair com a skill `firecrawl-scrape` (ou `firecrawl-crawl` se
   for documentação com múltiplas páginas relevantes).
-- **Repositório GitHub**: `git clone` em `scratchpad/` (nunca dentro do
-  repositório do Stack Learning); ler `README`, `package.json`/manifestos
-  equivalentes e a estrutura de código; rodar instalação/build/scripts do
-  repo clonado quando isso ajudar a entender ou demonstrar o conteúdo (ex:
-  `npm install`, `npm run build`) — sempre contido na pasta temporária, nunca
-  com privilégios elevados, nunca comandos destrutivos ou que afetem algo
-  fora dessa pasta.
+- **Repositório GitHub**: `git clone` no diretório de scratchpad da sessão
+  (fora do repositório do projeto — nunca crie uma pasta `scratchpad/` dentro
+  de `Stack Learning/`); ler `README`, `package.json`/manifestos equivalentes
+  e a estrutura de código; rodar instalação/build/scripts do repo clonado
+  quando isso ajudar a entender ou demonstrar o conteúdo (ex: `npm install`,
+  `npm run build`) — sempre contido na pasta temporária, nunca com
+  privilégios elevados, nunca comandos destrutivos ou que afetem algo fora
+  dessa pasta.
 
 Se o conteúdo for raso demais para 3+ pilares com aulas reais, avise o
 usuário e pergunte se ele quer complementar antes de gerar a trilha.
@@ -73,9 +74,18 @@ criação da trilha.
    - Adicionar o novo literal em `Technology` (se a trilha usa um nome de
      tecnologia que ainda não existe no union).
    - Adicionar o novo literal em `TrackId`.
-   - Importar o array da trilha nova e mesclá-lo dentro do array `lessons`
-     (mesmo padrão do merge de `aiLessons` — ver `import { aiLessons } from
-     './aiLessons'` e seu uso).
+   - Importar o array da trilha nova e adicioná-lo à linha `allLessons`
+     (mesmo padrão do merge de `aiLessons`): `export const allLessons:
+     Lesson[] = [...lessons, ...aiLessons, ...novaTrilhaLessons];`. **Não**
+     mesclar no array `lessons` — esse array continua exclusivo da trilha
+     `stack`; todo consumidor relevante (`TrackPage.tsx`, `Home.tsx`,
+     `useProgress.ts`) lê `allLessons`, não `lessons`.
+   - Nota: `LessonDetail.tsx` usa `getLessonsByTechnology` (que filtra apenas
+     `lessons`, não `allLessons`) para calcular o progresso da barra
+     lateral — isso é uma limitação pré-existente que também afeta a trilha
+     IA hoje, não introduzida por esta skill. Se for corrigir, ajuste
+     `getLessonsByTechnology`/`LessonDetail.tsx` para usar `allLessons`, mas
+     isso está fora do escopo da criação de uma trilha nova.
 3. Editar `src/data/tracks.ts`:
    - Nova entrada em `TRACKS`.
    - Novas entradas em `PILLARS` (uma por pilar da trilha nova, com
