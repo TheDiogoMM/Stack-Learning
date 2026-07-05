@@ -165,7 +165,7 @@ export default function Home({ onNavigate }: Props) {
                 key={track.id}
                 label={track.name}
                 pct={stats.pct}
-                color={track.id === 'ai' ? 'var(--color-ai)' : 'var(--accent-primary)'}
+                color={track.color}
               />
             );
           })}
