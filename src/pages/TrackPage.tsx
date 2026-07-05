@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { allLessons } from '@/data/lessons';
-import { PILLARS } from '@/data/tracks';
+import { allLessons, type TrackId } from '@/data/lessons';
+import { TRACKS, pillarsForTrack } from '@/data/tracks';
 import { useProgress } from '@/hooks/useProgress';
 import { useQuizStore } from '@/providers/QuizProvider';
 import Button from '@/components/ds/Button';
@@ -9,28 +9,34 @@ import Icon from '@/components/ds/Icon';
 import ProgressBar from '@/components/ds/ProgressBar';
 
 interface Props {
+  trackId: string;
   initialPillar?: string;
   onNavigate: (page: string, params?: Record<string, string>) => void;
 }
 
 const DIAGNOSTIC_ID = 'diagnostic-ai';
 
-export default function AITrackPage({ initialPillar, onNavigate }: Props) {
+export default function TrackPage({ trackId, initialPillar, onNavigate }: Props) {
   // useProgress returns `completed` (not `completedLessons`) — alias it here
   const { completed: completedLessons } = useProgress();
   const { latestFor } = useQuizStore();
   const diag = latestFor(DIAGNOSTIC_ID);
-  const [openPillar, setOpenPillar] = useState<string>(initialPillar ?? 'Fundamentos');
+  const track = TRACKS.find((t) => t.id === trackId);
+  const pillars = pillarsForTrack(trackId as TrackId);
+  const [openPillar, setOpenPillar] = useState<string>(initialPillar ?? pillars[0]?.id ?? '');
+  const isAiTrack = trackId === 'ai';
 
   const lessonsFor = (pillarId: string) =>
-    allLessons.filter((l) => l.pillar === pillarId).sort((a, b) => (a.pillarOrder ?? 0) - (b.pillarOrder ?? 0));
+    allLessons
+      .filter((l) => l.pillar === pillarId && (l.track ?? 'stack') === trackId)
+      .sort((a, b) => (a.pillarOrder ?? 0) - (b.pillarOrder ?? 0));
 
   const isPillarComplete = (pillarId: string) => {
     const ls = lessonsFor(pillarId);
     return ls.length > 0 && ls.every((l) => completedLessons.includes(l.id));
   };
 
-  const pillarLocked = (i: number) => i > 0 && !isPillarComplete(PILLARS[i - 1].id);
+  const pillarLocked = (i: number) => i > 0 && !isPillarComplete(pillars[i - 1].id);
 
   return (
     <div>
@@ -41,27 +47,29 @@ export default function AITrackPage({ initialPillar, onNavigate }: Props) {
         borderBottom: '1px solid var(--border-default)',
       }}>
         <div style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
-          <Badge tone="ai"><Icon name="sparkle" size={14} /> Trilha</Badge>
+          <Badge tone={isAiTrack ? 'ai' : 'terracota'}><Icon name="sparkle" size={14} /> Trilha</Badge>
           <h1 style={{ fontFamily: 'var(--font-brand)', fontWeight: 800, fontSize: 'clamp(1.8rem,4vw,3rem)',
-            color: 'var(--text-primary)', margin: 'var(--space-4) 0' }}>Engenharia de IA</h1>
-          <div style={{ marginTop: 'var(--space-4)' }}>
-            {diag ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-                <Badge tone="success">Diagnóstico: {diag.score}%</Badge>
-                <Button variant="outline" size="sm" onClick={() => onNavigate('diagnostic')}>Refazer diagnóstico</Button>
-              </div>
-            ) : (
-              <Button variant="primary" onClick={() => onNavigate('diagnostic')}>
-                <Icon name="sparkle" size={16} /> Iniciar avaliação diagnóstica
-              </Button>
-            )}
-          </div>
+            color: 'var(--text-primary)', margin: 'var(--space-4) 0' }}>{track?.name ?? trackId}</h1>
+          {isAiTrack && (
+            <div style={{ marginTop: 'var(--space-4)' }}>
+              {diag ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
+                  <Badge tone="success">Diagnóstico: {diag.score}%</Badge>
+                  <Button variant="outline" size="sm" onClick={() => onNavigate('diagnostic')}>Refazer diagnóstico</Button>
+                </div>
+              ) : (
+                <Button variant="primary" onClick={() => onNavigate('diagnostic')}>
+                  <Icon name="sparkle" size={16} /> Iniciar avaliação diagnóstica
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Pillars accordion */}
       <section className="section-gap-full" style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
-        {PILLARS.map((p, i) => {
+        {pillars.map((p, i) => {
           const ls = lessonsFor(p.id);
           const done = ls.filter((l) => completedLessons.includes(l.id)).length;
           const locked = pillarLocked(i);
@@ -92,7 +100,7 @@ export default function AITrackPage({ initialPillar, onNavigate }: Props) {
                   {ls.map((l) => {
                     const completed = completedLessons.includes(l.id);
                     return (
-                      <li key={l.id} onClick={() => onNavigate('ai-lesson', { id: l.id })}
+                      <li key={l.id} onClick={() => onNavigate(isAiTrack ? 'ai-lesson' : 'lesson', { id: l.id })}
                         style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)',
                           padding: '12px 0', borderBottom: '1px solid var(--border-default)', cursor: 'pointer' }}>
                         <Icon name={completed ? 'check-circle' : 'play'} size={18}

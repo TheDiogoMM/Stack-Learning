@@ -12,14 +12,14 @@ const Register    = lazy(() => import('@/pages/Register'));
 const Profile     = lazy(() => import('@/pages/Profile'));
 const TechPath    = lazy(() => import('@/pages/TechPath'));
 const LessonDetail = lazy(() => import('@/pages/LessonDetail'));
-const AITrackPage      = lazy(() => import('@/pages/AITrackPage'));
+const TrackPage        = lazy(() => import('@/pages/TrackPage'));
 const DiagnosticScreen = lazy(() => import('@/pages/DiagnosticScreen'));
 const DiagnosticResult = lazy(() => import('@/pages/DiagnosticResult'));
 const SetPassword      = lazy(() => import('@/pages/SetPassword'));
 
 type Page =
   | 'home' | 'login' | 'register' | 'profile' | 'lesson' | 'tech-path'
-  | 'ai-track' | 'ai-lesson' | 'diagnostic' | 'diagnostic-result' | 'set-password';
+  | 'ai-track' | 'track' | 'ai-lesson' | 'diagnostic' | 'diagnostic-result' | 'set-password';
 
 function PageLoader() {
   return (
@@ -93,7 +93,8 @@ export default function App() {
       case 'profile':            return <Profile onNavigate={navigate} />;
       case 'tech-path':          return <TechPath techId={pageParams.id ?? ''} onNavigate={navigate} />;
       case 'lesson':             return <LessonDetail lessonId={pageParams.id ?? ''} onNavigate={navigate} />;
-      case 'ai-track':           return <AITrackPage initialPillar={pageParams.pillar} onNavigate={navigate} />;
+      case 'ai-track':           return <TrackPage trackId="ai" initialPillar={pageParams.pillar} onNavigate={navigate} />;
+      case 'track':              return <TrackPage trackId={pageParams.trackId ?? ''} initialPillar={pageParams.pillar} onNavigate={navigate} />;
       case 'ai-lesson':          return <LessonDetail lessonId={pageParams.id ?? ''} onNavigate={navigate} />;
       case 'diagnostic':         return <DiagnosticScreen onNavigate={navigate} />;
       case 'diagnostic-result':  return <DiagnosticResult onNavigate={navigate} />;
