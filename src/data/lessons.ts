@@ -2,7 +2,7 @@ export type Technology =
   | 'React 19' | 'Next.js 15.5' | 'TypeScript' | 'Tailwind CSS 4'
   | 'shadcn/ui' | 'Supabase' | 'Sketchain' | 'Engenharia de IA';
 export type Difficulty = 'Iniciante' | 'Intermediário' | 'Avançado';
-export type Pillar = 'Fundamentos' | 'Integração' | 'Autonomia' | 'Produção';
+export type Pillar = string;
 export type TrackId = 'stack' | 'ai';
 
 export interface YoutubeVideo {
