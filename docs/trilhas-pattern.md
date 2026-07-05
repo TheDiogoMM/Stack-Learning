@@ -60,11 +60,13 @@ distinta e um `blurb` de uma frase.
 ```ts
 { lessonId: string; questions: QuizQuestion[] } // exatamente 3
 
-{ id: string; prompt: string; options: string[]; correctIndex: number; explanation: string }
+{ id: string; prompt: string; options: string[]; correctIndex: number; explanation: string; pillar?: Pillar }
 ```
 
 `options` sempre tem 4 alternativas. `explanation` é sempre em pt-br e explica
-por que a resposta correta está certa.
+por que a resposta correta está certa. `pillar` é opcional e usado só pelo
+diagnóstico de 12 perguntas (fora de escopo aqui — ver seção "Fora de
+escopo").
 
 ## Convenções de conteúdo (markdown das aulas)
 
