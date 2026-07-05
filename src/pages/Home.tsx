@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { allLessons } from '@/data/lessons';
-import { TRACKS, PILLARS } from '@/data/tracks';
+import { TRACKS, PILLARS, pillarsForTrack } from '@/data/tracks';
 import { useProgress } from '@/hooks/useProgress';
 import { useQuizStore } from '@/providers/QuizProvider';
 import TrackPoster from '@/components/TrackPoster';
@@ -15,28 +15,37 @@ interface Props {
 
 const DIAGNOSTIC_ID = 'diagnostic-ai';
 
+function openTrack(trackId: string, onNavigate: Props['onNavigate']) {
+  if (trackId === 'stack') return onNavigate('tech-path', { id: 'React 19' });
+  if (trackId === 'ai') return onNavigate('ai-track');
+  return onNavigate('track', { trackId });
+}
+
+function openTrackPillar(trackId: string, pillarId: string, onNavigate: Props['onNavigate']) {
+  if (trackId === 'ai') return onNavigate('ai-track', { pillar: pillarId });
+  return onNavigate('track', { trackId, pillar: pillarId });
+}
+
 export default function Home({ onNavigate }: Props) {
   // useProgress returns `completed` (not `completedLessons`) — alias it here
   const { completed: completedLessons, completionByTrack } = useProgress();
   const { latestFor } = useQuizStore();
 
   const aiTrack = TRACKS.find((t) => t.id === 'ai')!;
-  const stackTrack = TRACKS.find((t) => t.id === 'stack')!;
   const diagnosticDone = !!latestFor(DIAGNOSTIC_ID);
-
-  const stackStats = completionByTrack('stack');
-  const aiStats = completionByTrack('ai');
 
   const continueLessons = useMemo(
     () => allLessons.filter((l) => completedLessons.includes(l.id)).slice(0, 10),
     [completedLessons],
   );
 
-  const pillarStats = (pillarId: string) => {
-    const inPillar = allLessons.filter((l) => l.pillar === pillarId);
+  const pillarStats = (pillarId: string, trackId: string) => {
+    const inPillar = allLessons.filter((l) => l.pillar === pillarId && (l.track ?? 'stack') === trackId);
     const done = inPillar.filter((l) => completedLessons.includes(l.id)).length;
     return { count: inPillar.length, done };
   };
+
+  const pillarTrackIds = useMemo(() => Array.from(new Set(PILLARS.map((p) => p.track))), []);
 
   return (
     <div>
@@ -59,7 +68,7 @@ export default function Home({ onNavigate }: Props) {
             {aiTrack.tagline}
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', margin: 'var(--space-5) 0' }}>
-            {PILLARS.map((p) => <Badge key={p.id} tone="ai">{p.id}</Badge>)}
+            {pillarsForTrack('ai').map((p) => <Badge key={p.id} tone="ai">{p.id}</Badge>)}
           </div>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
             <Button variant="primary" size="lg" onClick={() => onNavigate(diagnosticDone ? 'diagnostic-result' : 'diagnostic')}>
@@ -95,39 +104,71 @@ export default function Home({ onNavigate }: Props) {
       <section className="section-gap" style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
         <h2 style={sectionTitle}>Suas trilhas</h2>
         <div className="tracks-grid">
-          <TrackPoster track={stackTrack} progressPct={stackStats.pct} done={stackStats.done} total={stackStats.total}
-            onOpen={() => onNavigate('tech-path', { id: 'React 19' })} />
-          <TrackPoster track={aiTrack} progressPct={aiStats.pct} done={aiStats.done} total={aiStats.total}
-            diagnosticPending={!diagnosticDone} onOpen={() => onNavigate('ai-track')} />
-        </div>
-      </section>
-
-      {/* 4 — PILARES IA */}
-      <section className="section-gap" style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <h2 style={sectionTitle}>Pilares — Engenharia de IA</h2>
-          <Button variant="ghost" size="sm" onClick={() => onNavigate(diagnosticDone ? 'diagnostic-result' : 'diagnostic')}>
-            <Icon name="sparkle" size={16} /> {diagnosticDone ? 'Refazer diagnóstico' : 'Iniciar diagnóstico'}
-          </Button>
-        </div>
-        <div className="pillars-grid" style={{ marginTop: 'var(--space-4)' }}>
-          {PILLARS.map((p, i) => {
-            const st = pillarStats(p.id);
-            const prevDone = i === 0 ? true : (() => { const prev = PILLARS[i - 1]; const ps = pillarStats(prev.id); return ps.count > 0 && ps.done === ps.count; })();
+          {TRACKS.map((track) => {
+            const stats = completionByTrack(track.id);
             return (
-              <PillarCard key={p.id} pillar={p} lessonCount={st.count} done={st.done}
-                locked={!prevDone} onOpen={() => onNavigate('ai-track', { pillar: p.id })} />
+              <TrackPoster
+                key={track.id}
+                track={track}
+                progressPct={stats.pct}
+                done={stats.done}
+                total={stats.total}
+                diagnosticPending={track.id === 'ai' ? !diagnosticDone : undefined}
+                onOpen={() => openTrack(track.id, onNavigate)}
+              />
             );
           })}
         </div>
       </section>
 
+      {/* 4 — PILARES POR TRILHA */}
+      {pillarTrackIds.map((trackId) => {
+        const track = TRACKS.find((t) => t.id === trackId);
+        const pillars = pillarsForTrack(trackId);
+        if (!track || pillars.length === 0) return null;
+        return (
+          <section key={trackId} className="section-gap" style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <h2 style={sectionTitle}>Pilares — {track.name}</h2>
+              {trackId === 'ai' && (
+                <Button variant="ghost" size="sm" onClick={() => onNavigate(diagnosticDone ? 'diagnostic-result' : 'diagnostic')}>
+                  <Icon name="sparkle" size={16} /> {diagnosticDone ? 'Refazer diagnóstico' : 'Iniciar diagnóstico'}
+                </Button>
+              )}
+            </div>
+            <div className="pillars-grid" style={{ marginTop: 'var(--space-4)' }}>
+              {pillars.map((p, i) => {
+                const st = pillarStats(p.id, trackId);
+                const prevDone = i === 0 ? true : (() => {
+                  const prev = pillars[i - 1];
+                  const ps = pillarStats(prev.id, trackId);
+                  return ps.count > 0 && ps.done === ps.count;
+                })();
+                return (
+                  <PillarCard key={p.id} pillar={p} lessonCount={st.count} done={st.done}
+                    locked={!prevDone} onOpen={() => openTrackPillar(trackId, p.id, onNavigate)} />
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+
       {/* 5 — CONHECIMENTO CONSOLIDADO */}
       <section className="section-gap-full" style={{ maxWidth: 'var(--content-max)', margin: '0 auto' }}>
         <h2 style={sectionTitle}>Conhecimento consolidado</h2>
         <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap', marginTop: 'var(--space-4)' }}>
-          <KnowledgeRing label="Stack Sketchain" pct={stackStats.pct} color="var(--accent-primary)" />
-          <KnowledgeRing label="Engenharia de IA" pct={aiStats.pct} color="var(--color-ai)" />
+          {TRACKS.map((track) => {
+            const stats = completionByTrack(track.id);
+            return (
+              <KnowledgeRing
+                key={track.id}
+                label={track.name}
+                pct={stats.pct}
+                color={track.id === 'ai' ? 'var(--color-ai)' : 'var(--accent-primary)'}
+              />
+            );
+          })}
           <Button variant="outline" onClick={() => onNavigate('profile')}>Ver perfil completo</Button>
         </div>
       </section>
