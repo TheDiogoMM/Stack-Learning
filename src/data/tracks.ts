@@ -31,6 +31,13 @@ export const TRACKS: TrackMeta[] = [
     color: 'var(--color-ai)',
     gradient: 'var(--ai-gradient)',
   },
+  {
+    id: 'dev-opensource',
+    name: 'Dev Completo via Open Source',
+    tagline: 'Uma trilha de carreira construída sobre 6 repositórios open-source com mais de 2 milhões de estrelas combinadas — do primeiro roadmap ao emprego em big tech.',
+    color: '#2ea44f',
+    gradient: 'linear-gradient(135deg, #2ea44f, #24292f)',
+  },
 ];
 
 export const PILLARS: PillarMeta[] = [
@@ -38,6 +45,11 @@ export const PILLARS: PillarMeta[] = [
   { id: 'Integração',  track: 'ai', order: 2, color: 'var(--pillar-integracao)',  blurb: 'APIs generativas, prompt engineering, RAG, MCP e function calling.' },
   { id: 'Autonomia',   track: 'ai', order: 3, color: 'var(--pillar-autonomia)',   blurb: 'Agentes autônomos, tool use, multi-agente e orquestração.' },
   { id: 'Produção',    track: 'ai', order: 4, color: 'var(--pillar-producao)',    blurb: 'DevOps de IA, observabilidade, segurança, custos e deploy.' },
+  { id: 'Orientação de Carreira',     track: 'dev-opensource', order: 1, color: '#58a6ff', blurb: 'Descubra por onde começar e escolha sua área com o developer-roadmap (roadmap.sh).' },
+  { id: 'Fundamentos & Reconstrução', track: 'dev-opensource', order: 2, color: '#f0883e', blurb: 'Construa sistemas do zero e domine a teoria de CS — build-your-own-x + OSSU.' },
+  { id: 'Projetos & Portfólio',       track: 'dev-opensource', order: 3, color: '#3fb950', blurb: 'Aplique tudo em projetos reais com o catálogo do project-based-learning.' },
+  { id: 'System Design',              track: 'dev-opensource', order: 4, color: '#a371f7', blurb: 'Prepare-se para perguntas de arquitetura com o system-design-primer.' },
+  { id: 'Algoritmos & Entrevistas',   track: 'dev-opensource', order: 5, color: '#f85149', blurb: 'Domine estruturas de dados e algoritmos com o coding-interview-university.' },
 ];
 
 export const trackOf = (technology: string, track?: TrackId): TrackId =>

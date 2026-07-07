@@ -1,9 +1,9 @@
 export type Technology =
   | 'React 19' | 'Next.js 15.5' | 'TypeScript' | 'Tailwind CSS 4'
-  | 'shadcn/ui' | 'Supabase' | 'Sketchain' | 'Engenharia de IA';
+  | 'shadcn/ui' | 'Supabase' | 'Sketchain' | 'Engenharia de IA' | 'Dev Open Source';
 export type Difficulty = 'Iniciante' | 'Intermediário' | 'Avançado';
 export type Pillar = string;
-export type TrackId = 'stack' | 'ai';
+export type TrackId = 'stack' | 'ai' | 'dev-opensource';
 
 export interface YoutubeVideo {
   title: string;
@@ -32,6 +32,7 @@ export interface Lesson {
 }
 
 import { aiLessons } from './aiLessons';
+import { devOpensourceLessons } from './devOpensourceLessons';
 
 export const lessons: Lesson[] = [
   // ─── REACT 19 ────────────────────────────────────────────────────────────
@@ -2606,5 +2607,5 @@ export function getProgressPercent(completed: string[], tech?: Technology): numb
   return Math.round((done / pool.length) * 100);
 }
 
-// ─── Trilha de IA (importada) ───────────────────────────────────────────────
-export const allLessons: Lesson[] = [...lessons, ...aiLessons];
+// ─── Trilhas importadas (IA + Dev Open Source) ──────────────────────────────
+export const allLessons: Lesson[] = [...lessons, ...aiLessons, ...devOpensourceLessons];
