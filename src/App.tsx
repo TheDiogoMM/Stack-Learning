@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import { QuizProvider } from '@/providers/QuizProvider';
 import OfflineBanner from '@/components/OfflineBanner';
 import { supabase } from '@/lib/supabase';
+import { isAdmin } from '@/lib/admin';
 
 const Home        = lazy(() => import('@/pages/Home'));
 const Login       = lazy(() => import('@/pages/Login'));
@@ -16,10 +17,13 @@ const TrackPage        = lazy(() => import('@/pages/TrackPage'));
 const DiagnosticScreen = lazy(() => import('@/pages/DiagnosticScreen'));
 const DiagnosticResult = lazy(() => import('@/pages/DiagnosticResult'));
 const SetPassword      = lazy(() => import('@/pages/SetPassword'));
+const NovaTrilha        = lazy(() => import('@/pages/NovaTrilha'));
+const TrilhaRequests    = lazy(() => import('@/pages/TrilhaRequests'));
 
 type Page =
   | 'home' | 'login' | 'register' | 'profile' | 'lesson' | 'tech-path'
-  | 'ai-track' | 'track' | 'ai-lesson' | 'diagnostic' | 'diagnostic-result' | 'set-password';
+  | 'ai-track' | 'track' | 'ai-lesson' | 'diagnostic' | 'diagnostic-result' | 'set-password'
+  | 'nova-trilha' | 'trilha-requests';
 
 function PageLoader() {
   return (
@@ -98,6 +102,8 @@ export default function App() {
       case 'ai-lesson':          return <LessonDetail lessonId={pageParams.id ?? ''} onNavigate={navigate} />;
       case 'diagnostic':         return <DiagnosticScreen onNavigate={navigate} />;
       case 'diagnostic-result':  return <DiagnosticResult onNavigate={navigate} />;
+      case 'nova-trilha':        return isAdmin(user?.email) ? <NovaTrilha onNavigate={navigate} /> : <Home onNavigate={navigate} />;
+      case 'trilha-requests':    return isAdmin(user?.email) ? <TrilhaRequests onNavigate={navigate} /> : <Home onNavigate={navigate} />;
       default:                   return <Home onNavigate={navigate} />;
     }
   }

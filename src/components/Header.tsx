@@ -1,6 +1,8 @@
 import { memo, useState } from 'react';
 import Logo from '@/components/ds/Logo';
 import Icon from '@/components/ds/Icon';
+import { useAuth } from '@/hooks/useAuth';
+import { isAdmin } from '@/lib/admin';
 
 interface Props {
   onNavigate: (page: string, params?: Record<string, string>) => void;
@@ -14,6 +16,7 @@ const NAV = [
 
 const Header = memo(function Header({ onNavigate }: Props) {
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <header style={{
@@ -34,6 +37,16 @@ const Header = memo(function Header({ onNavigate }: Props) {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+        {isAdmin(user?.email) && (
+          <>
+            <button aria-label="Criar nova trilha" onClick={() => onNavigate('nova-trilha')} style={iconBtn}>
+              <Icon name="plus" size={22} />
+            </button>
+            <button aria-label="Pedidos de trilha" onClick={() => onNavigate('trilha-requests')} style={iconBtn}>
+              <Icon name="layers" size={22} />
+            </button>
+          </>
+        )}
         <button aria-label="Perfil" onClick={() => onNavigate('profile')} style={iconBtn}>
           <Icon name="user" size={22} />
         </button>
