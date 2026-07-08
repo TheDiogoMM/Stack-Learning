@@ -114,7 +114,7 @@ export default function NovaTrilha({ onNavigate }: Props) {
           <input
             type="file"
             accept=".md,.pdf"
-            style={{ display: 'none' }}
+            style={visuallyHiddenStyle}
             onChange={(e) => { const f = e.target.files?.[0]; if (f) addFileSource(f); e.target.value = ''; }}
           />
         </label>
@@ -168,4 +168,8 @@ const sourceItemStyle: React.CSSProperties = {
 };
 const iconBtnStyle: React.CSSProperties = {
   background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 4,
+};
+const visuallyHiddenStyle: React.CSSProperties = {
+  position: 'absolute', width: 1, height: 1, overflow: 'hidden',
+  clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap',
 };
