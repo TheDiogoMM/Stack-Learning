@@ -159,6 +159,11 @@ a:focus-visible { outline: 2px solid var(--sketchain-gold); outline-offset: 2px;
 /* ── Inputs ─────────────────────────────────────────── */
 input:focus { outline: none; border-color: var(--sketchain-terracota) !important; }
 
+/* Labels que envolvem um input visualmente oculto (ex: upload de arquivo)
+   precisam de indicador de foco próprio, já que o :focus do input em si
+   fica invisível (clipado a 1x1px). */
+.visually-hidden-input-label:focus-within { outline: 2px solid var(--sketchain-terracota); outline-offset: 2px; }
+
 /* ── Responsividade — utilitários ───────────────────── */
 .container {
   width: 100%;

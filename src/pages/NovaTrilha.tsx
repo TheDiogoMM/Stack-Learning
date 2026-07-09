@@ -109,7 +109,7 @@ export default function NovaTrilha({ onNavigate }: Props) {
           style={{ ...inputStyle, flex: 1, marginBottom: 0 }}
         />
         <Button variant="outline" size="md" onClick={addUrlSource}>Adicionar link</Button>
-        <label style={fileButtonStyle}>
+        <label style={fileButtonStyle} className="visually-hidden-input-label">
           Anexar arquivo
           <input
             type="file"
